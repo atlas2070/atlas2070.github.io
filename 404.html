@@ -8,22 +8,39 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>
-  :root{--bg:#f8f5fc;--ink:#2a2535;--muted:#6c6680;--accent:#5b3fc4;--soft:#ece7fb;--line:#e7e0f0;--card:#ffffff}
+  :root{--bg:#f8f5fc;--ink:#2a2535;--muted:#6c6680;--accent:#5b3fc4;--soft:#ece7fb;--line:#e7e0f0;--card:#ffffff;--field:#fbfaff;--mint:#2fa57e;--bad:#c23b31;--star:#f2b01e}
   @media (prefers-color-scheme: dark){
-    :root{--bg:#000000;--ink:#efebf6;--muted:#aaa3bb;--accent:#a993f5;--soft:#2a2342;--line:#26232f;--card:#0b0a10}
+    :root{--bg:#000000;--ink:#efebf6;--muted:#aaa3bb;--accent:#a993f5;--soft:#2a2342;--line:#26232f;--card:#0b0a10;--field:#121019;--mint:#5cc9a0;--bad:#ef7a6f}
   }
   *{box-sizing:border-box;margin:0}
-  html,body{height:100%}
   body{background:var(--bg);color:var(--ink);font-family:"Source Sans 3",system-ui,sans-serif;
-       display:flex;align-items:center;justify-content:center;padding:24px}
-  .carte{max-width:520px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:20px;
-         padding:40px 32px;text-align:center}
+       min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 16px}
+  .carte{max-width:520px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:36px 28px;text-align:center}
   .logo{font-weight:700;font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
-  .emoji{font-size:56px;margin:22px 0 10px;line-height:1}
+  .emoji{font-size:56px;margin:20px 0 10px;line-height:1}
   h1{font-size:28px;font-weight:700;line-height:1.25;margin-bottom:14px}
+  h2{font-size:21px;font-weight:700;margin-bottom:6px}
   p{font-size:18px;line-height:1.55;color:var(--muted)}
-  .badge{display:inline-block;margin-top:26px;padding:10px 18px;border-radius:999px;background:var(--soft);
-         color:var(--accent);font-weight:600;font-size:16px}
+  .badge{display:inline-block;margin-top:24px;padding:10px 18px;border-radius:999px;background:var(--soft);color:var(--accent);font-weight:600;font-size:16px}
+  .avis{text-align:left}
+  .avis p{font-size:16px;margin-bottom:16px}
+  .etoiles{display:flex;gap:6px;margin-bottom:14px}
+  .etoiles button{background:none;border:0;padding:2px;font-size:34px;line-height:1;cursor:pointer;color:var(--line);transition:transform .1s}
+  .etoiles button.on{color:var(--star)}
+  .etoiles button:active{transform:scale(.9)}
+  textarea{width:100%;min-height:110px;resize:vertical;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);
+           font:inherit;font-size:17px;padding:12px 14px;outline:none}
+  textarea:focus{border-color:var(--accent)}
+  .cache{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .bas{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+  .compte{font-size:14px;color:var(--muted)}
+  .envoyer{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:12px 22px;font:inherit;font-weight:600;font-size:17px;cursor:pointer}
+  @media (prefers-color-scheme: dark){.envoyer{color:#14121c}}
+  .envoyer:disabled{opacity:.5;cursor:default}
+  .etat{margin-top:12px;font-size:16px;font-weight:600;min-height:1em}
+  .etat.ok{color:var(--mint)} .etat.ko{color:var(--bad)}
+  .merci{text-align:center;padding:10px 0}
+  .merci .emoji{margin:4px 0 10px}
 </style>
 </head>
 <body>
@@ -34,5 +51,81 @@
     <p>Bravo pour vos examens du S1&nbsp;! Reposez-vous bien.<br>On vous réserve des surprises pour le S2&nbsp;🤭</p>
     <div class="badge">À très vite au S2</div>
   </main>
+
+  <section class="carte avis" id="avis">
+    <form id="form" novalidate>
+      <h2>Ton avis sur Atlas</h2>
+      <p>Qu'est-ce qui t'a aidé&nbsp;? Qu'est-ce qu'on doit améliorer pour le S2&nbsp;? C'est anonyme.</p>
+      <div class="etoiles" id="etoiles" role="radiogroup" aria-label="Ta note sur 5">
+        <button type="button" data-n="1" aria-label="1 sur 5">★</button>
+        <button type="button" data-n="2" aria-label="2 sur 5">★</button>
+        <button type="button" data-n="3" aria-label="3 sur 5">★</button>
+        <button type="button" data-n="4" aria-label="4 sur 5">★</button>
+        <button type="button" data-n="5" aria-label="5 sur 5">★</button>
+      </div>
+      <textarea id="msg" maxlength="1000" placeholder="Écris ton avis ici…" aria-label="Ton avis"></textarea>
+      <div class="cache" aria-hidden="true"><label>Site web <input id="site" tabindex="-1" autocomplete="off"></label></div>
+      <div class="bas">
+        <span class="compte" id="compte">0 / 1000</span>
+        <button class="envoyer" id="envoyer" type="submit" disabled>Envoyer</button>
+      </div>
+      <div class="etat" id="etat" role="status"></div>
+    </form>
+  </section>
+
+<script>
+(function(){
+  var URL_ = 'https://vwgeqjgdirasfdewukqn.supabase.co';
+  var CLE = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ3Z2VxamdkaXJhc2ZkZXd1a3FuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2MTUyNjAsImV4cCI6MjEwOTE5MTI2MH0.yIF75nCA_uEnNAFkNLiG9X9lvx9zJVRBjtebr9l_R8k';
+  var note = null, envoye = false;
+  try { envoye = localStorage.getItem('atlas-avis-vacances') === '1'; } catch(e) {}
+
+  var form = document.getElementById('form'), msg = document.getElementById('msg'),
+      btn = document.getElementById('envoyer'), etat = document.getElementById('etat'),
+      compte = document.getElementById('compte'), etoiles = document.querySelectorAll('#etoiles button');
+
+  function merci(){
+    document.getElementById('avis').innerHTML =
+      '<div class="merci"><div class="emoji">💜</div><h2>Merci pour ton avis&nbsp;!</h2>' +
+      '<p>On le lit avec attention pour préparer le S2.</p></div>';
+  }
+  if (envoye) { merci(); return; }
+
+  function maj(){
+    var n = msg.value.trim().length;
+    compte.textContent = msg.value.length + ' / 1000';
+    btn.disabled = n < 3;
+  }
+  etoiles.forEach(function(b){
+    b.addEventListener('click', function(){
+      note = +b.dataset.n;
+      etoiles.forEach(function(x){ x.classList.toggle('on', +x.dataset.n <= note); x.setAttribute('aria-checked', +x.dataset.n === note); });
+    });
+  });
+  msg.addEventListener('input', maj);
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    if (document.getElementById('site').value) { merci(); return; } // robot
+    var texte = msg.value.trim();
+    if (texte.length < 3) return;
+    btn.disabled = true; etat.className = 'etat'; etat.textContent = 'Envoi…';
+    fetch(URL_ + '/rest/v1/rpc/avis_ferme', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': CLE, 'Authorization': 'Bearer ' + CLE },
+      body: JSON.stringify({ p_note: note, p_message: texte })
+    }).then(function(r){
+      if (!r.ok) throw new Error(r.status);
+      try { localStorage.setItem('atlas-avis-vacances', '1'); } catch(e) {}
+      merci();
+    }).catch(function(){
+      etat.className = 'etat ko';
+      etat.textContent = "L'envoi n'a pas marché. Réessaie dans quelques minutes.";
+      btn.disabled = false;
+    });
+  });
+  maj();
+})();
+</script>
 </body>
 </html>
